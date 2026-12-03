@@ -50,6 +50,11 @@ export default function TestRunner({ testId, onExit }) {
     return () => window.removeEventListener('popstate', onPop);
   }, [testId, onExit]);
 
+  // Each new step starts at the top. Without this, a shorter screen can leave the page scrolled into empty space.
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, [phase, index]);
+
   function goTo(i) {
     history.pushState({ runner: testId, step: i }, '');
     setIndex(i);
@@ -242,9 +247,14 @@ export default function TestRunner({ testId, onExit }) {
         </div>
 
         <div className="runner-actions">
-          <button type="button" className="btn btn-primary" onClick={goNext} disabled={!answered}>
-            {isLast ? 'Submit' : 'Next'}
-          </button>
+          <div className="runner-nav">
+            <button type="button" className="btn btn-ghost" onClick={goBack}>
+              Previous
+            </button>
+            <button type="button" className="btn btn-primary" onClick={goNext} disabled={!answered}>
+              {isLast ? 'Submit' : 'Next'}
+            </button>
+          </div>
           {!answered && <p className="muted small">Choose an answer to continue.</p>}
         </div>
       </section>

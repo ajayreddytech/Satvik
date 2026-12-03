@@ -873,3 +873,8 @@ button { font: inherit; color: inherit; }
   .modal-nav .btn { padding: 10px 14px; }
 }
 /* ===== END FEATURE: question detail popup ===== */
+
+/* ===== FEATURE: question bottom navigation (revert by deleting this block) ===== */
+.runner-nav { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.runner-nav .btn { min-width: 150px; }
+/* ===== END FEATURE: question bottom navigation ===== */
