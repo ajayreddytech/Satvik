@@ -1,0 +1,104 @@
+import { useEffect, useMemo, useState } from 'react';
+import { TESTS, TEST_ORDER } from '../data/tests.js';
+import { loadResults } from '../lib/firebase.js';
+import { useAuth } from '../lib/AuthContext.jsx';
+import { monthLabel } from '../lib/results.js';
+import LineChart from '../components/LineChart.jsx';
+
+const TONE_COLOR = { health: '#9ee6d0', sleep: '#b9a6ff', purpose: '#ffc6a5' };
+
+export default function ScoresPage() {
+  const { user } = useAuth();
+  const [results, setResults] = useState(null);
+  const [error, setError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    setError(false);
+    loadResults(user.uid)
+      .then((rows) => !cancelled && setResults(rows))
+      .catch(() => !cancelled && setError(true));
+    return () => {
+      cancelled = true;
+    };
+  }, [user.uid, reloadKey]);
+
+  const byTest = useMemo(() => {
+    const map = { health: [], sleep: [], purpose: [] };
+    (results || []).forEach((r) => map[r.test]?.push(r));
+    return map;
+  }, [results]);
+
+  return (
+    <section className="page">
+      <header className="page-head">
+        <p className="eyebrow">Your progress</p>
+        <h2>Scores</h2>
+        <p className="muted">Every result you have taken, by month and year.</p>
+      </header>
+
+      {error && (
+        <div className="glass panel">
+          <p>Could not load your scores right now.</p>
+          <button type="button" className="btn btn-ghost" onClick={() => setReloadKey((k) => k + 1)}>
+            Try again
+          </button>
+        </div>
+      )}
+
+      {!error && results === null && <p className="muted">Loading your scores…</p>}
+
+      {results !== null &&
+        TEST_ORDER.map((id) => {
+          const t = TESTS[id];
+          const rows = byTest[id];
+          const points = rows.map((r) => ({ label: monthLabel(r.takenAt), value: r.score }));
+          return (
+            <div key={id} className="glass panel score-panel">
+              <div className="score-head">
+                <h3>{t.title}</h3>
+                <span className="muted small">
+                  {rows.length} {rows.length === 1 ? 'result' : 'results'}
+                </span>
+              </div>
+
+              {rows.length === 0 ? (
+                <p className="muted">No results yet. Take this test from the Tests section.</p>
+              ) : (
+                <>
+                  <div className="chart-wrap">
+                    <LineChart points={points} maxY={t.maxScore} color={TONE_COLOR[id]} />
+                    <p className="axis-caption muted small">
+                      X-axis: month / year · Y-axis: score (max {t.maxScore})
+                    </p>
+                  </div>
+
+                  <div className="table-wrap">
+                    <table className="score-table">
+                      <thead>
+                        <tr>
+                          <th scope="col">Month / Year</th>
+                          <th scope="col">Score</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {rows.map((r) => (
+                          <tr key={r.id}>
+                            <td>{monthLabel(r.takenAt)}</td>
+                            <td>
+                              {r.score} <span className="muted small">/ {t.maxScore}</span>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
+              )}
+            </div>
+          );
+        })}
+    </section>
+  );
+}
