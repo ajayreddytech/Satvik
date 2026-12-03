@@ -5,7 +5,13 @@ import { useAuth } from '../lib/AuthContext.jsx';
 import { monthLabel } from '../lib/results.js';
 import LineChart from '../components/LineChart.jsx';
 
-const TONE_COLOR = { health: '#9ee6d0', sleep: '#b9a6ff', purpose: '#ffc6a5' };
+const TONE_COLOR = { health: '#6affb4', sleep: '#1fd27a', purpose: '#d8ff7a' };
+
+// Months since year 0, so the chart can space points by real time.
+function monthIndex(iso) {
+  const d = new Date(iso);
+  return d.getFullYear() * 12 + d.getMonth();
+}
 
 export default function ScoresPage() {
   const { user } = useAuth();
@@ -35,7 +41,7 @@ export default function ScoresPage() {
       <header className="page-head">
         <p className="eyebrow">Your progress</p>
         <h2>Scores</h2>
-        <p className="muted">Every result you have taken, by month and year.</p>
+        <p className="muted">Every test you have taken, by month and year.</p>
       </header>
 
       {error && (
@@ -53,7 +59,7 @@ export default function ScoresPage() {
         TEST_ORDER.map((id) => {
           const t = TESTS[id];
           const rows = byTest[id];
-          const points = rows.map((r) => ({ label: monthLabel(r.takenAt), value: r.score }));
+          const points = rows.map((r) => ({ label: monthLabel(r.takenAt), value: r.score, t: monthIndex(r.takenAt) }));
           return (
             <div key={id} className="glass panel score-panel">
               <div className="score-head">

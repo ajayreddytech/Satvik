@@ -5,7 +5,7 @@ const HABITS = [
   {
     no: 1,
     name: 'Keep a Clean Body Within',
-    icon: 'drop',
+    image: '/habit-icons/habit-1.png',
     tone: 'mint',
     steps: [
       {
@@ -24,7 +24,7 @@ const HABITS = [
   {
     no: 2,
     name: 'Eat Living, Wholesome and Plant-Based',
-    icon: 'leaf',
+    image: '/habit-icons/habit-2.png',
     tone: 'lavender',
     steps: [
       {
@@ -47,7 +47,7 @@ const HABITS = [
   {
     no: 3,
     name: 'Sleep Like a Baby',
-    icon: 'moon',
+    image: '/habit-icons/habit-3.png',
     tone: 'peach',
     steps: [
       {
@@ -65,7 +65,7 @@ const HABITS = [
   {
     no: 4,
     name: 'Celebrate Movement',
-    icon: 'mountain',
+    image: '/habit-icons/habit-4.png',
     tone: 'rose',
     steps: [
       {
@@ -78,7 +78,7 @@ const HABITS = [
   {
     no: 5,
     name: 'Nourish Relationships',
-    icon: 'heart',
+    image: '/habit-icons/habit-5.png',
     tone: 'mint',
     steps: [
       {
@@ -96,7 +96,7 @@ const HABITS = [
   {
     no: 6,
     name: 'Live with a Purpose Worth Jumping Out of Bed For',
-    icon: 'compass',
+    image: '/habit-icons/habit-6.png',
     tone: 'lavender',
     steps: [
       {
@@ -109,7 +109,7 @@ const HABITS = [
   {
     no: 7,
     name: 'Live in the Mode of Surrender',
-    icon: 'lotus',
+    image: '/habit-icons/habit-7.png',
     tone: 'peach',
     steps: [
       {
@@ -127,29 +127,34 @@ export default function HabitsPage() {
       <header className="page-head">
         <p className="eyebrow">The seven habits</p>
         <h2>Sātvik Habits</h2>
-        <p className="muted">The habits taught in the Satvik Revolution class. Each test statement points to one of them.</p>
       </header>
 
       <ol className="habit-list">
         {HABITS.map((h) => (
           <li key={h.no} className={`habit glass tone-${h.tone}`}>
-            <div className="habit-icon">
-              <Icon name={h.icon} size={28} />
-            </div>
+            <img className="habit-img" src={h.image} alt="" aria-hidden="true" />
             <div className="habit-body">
               <p className="eyebrow">Habit {h.no}</p>
               <h3>{h.name}</h3>
               <div className="step-stack">
                 {h.steps.map((s) => (
                   <div key={s.title} className="step">
-                    {s.bonus && <p className="eyebrow">A bonus suggestion:</p>}
+                    {s.bonus && <span className="bonus-badge">A bonus suggestion:</span>}
                     <h4 className="step-title">{s.title}</h4>
-                    <p>
-                      <strong>Why:</strong> {s.why}
-                    </p>
-                    <p>
-                      <strong>How:</strong> {s.how}
-                    </p>
+                    <div className="step-blocks">
+                      <div className="block block-why">
+                        <span className="block-label">
+                          <Icon name="spark" size={14} /> Why
+                        </span>
+                        <p>{s.why}</p>
+                      </div>
+                      <div className="block block-how">
+                        <span className="block-label">
+                          <Icon name="check" size={14} /> How
+                        </span>
+                        <p>{s.how}</p>
+                      </div>
+                    </div>
                   </div>
                 ))}
               </div>

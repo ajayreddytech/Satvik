@@ -6,6 +6,7 @@ import TestsPage from './pages/TestsPage.jsx';
 import ScoresPage from './pages/ScoresPage.jsx';
 import HabitsPage from './pages/HabitsPage.jsx';
 import AccountPage from './pages/AccountPage.jsx';
+import Sparkles from './components/Sparkles.jsx';
 
 function Shell() {
   const { user, loading } = useAuth();
@@ -42,6 +43,12 @@ function Shell() {
 export default function App() {
   return (
     <AuthProvider>
+      <div className="bg" aria-hidden="true">
+        <span className="blob blob-a" />
+        <span className="blob blob-b" />
+        <span className="blob blob-c" />
+        <Sparkles />
+      </div>
       <Shell />
     </AuthProvider>
   );

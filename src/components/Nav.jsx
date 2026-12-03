@@ -1,10 +1,10 @@
 import { Icon } from './Icons.jsx';
 
 const ITEMS = [
-  { id: 'tests', label: 'Tests', icon: 'tests' },
-  { id: 'scores', label: 'Scores', icon: 'chart' },
-  { id: 'habits', label: 'Sātvik Habits', icon: 'book' },
-  { id: 'account', label: 'Account', icon: 'user' },
+  { id: 'tests', label: 'Tests', icon: 'stethoscope' },
+  { id: 'scores', label: 'Scores', icon: 'gauge' },
+  { id: 'habits', label: 'Sātvik Habits', icon: 'compass' },
+  { id: 'account', label: 'Account', icon: 'circle-user' },
 ];
 
 export default function Nav({ current, onChange }) {

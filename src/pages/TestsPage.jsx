@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { TESTS, TEST_ORDER } from '../data/tests.js';
+import { TESTS, TEST_ORDER, TEST_HABIT, habitIcon } from '../data/tests.js';
 import { Icon } from '../components/Icons.jsx';
 import TestRunner from '../components/TestRunner.jsx';
 
-const CARD_ICON = { health: 'heart', sleep: 'moon', purpose: 'compass' };
+// Each test card shows its own icon from the book.
+const CARD_ICON_HABIT = { health: TEST_HABIT.health, sleep: TEST_HABIT.sleep, purpose: TEST_HABIT.purpose };
 const CARD_TONE = { health: 'mint', sleep: 'lavender', purpose: 'peach' };
 
 export default function TestsPage() {
@@ -17,8 +18,6 @@ export default function TestsPage() {
     <section className="page">
       <header className="page-head">
         <p className="eyebrow">Self-assessments</p>
-        <h2>Choose a test</h2>
-        <p className="muted">Answer one question at a time. Your score is saved to your account.</p>
       </header>
 
       <div className="test-grid">
@@ -31,9 +30,7 @@ export default function TestsPage() {
               className={`test-card glass tone-${CARD_TONE[id]}`}
               onClick={() => setSelected(id)}
             >
-              <div className="test-card-icon">
-                <Icon name={CARD_ICON[id]} size={30} />
-              </div>
+              <img className="test-card-img" src={habitIcon(CARD_ICON_HABIT[id])} alt="" aria-hidden="true" />
               <h3>{t.title}</h3>
               <p className="muted">{t.tagline}</p>
               <div className="test-card-meta">

@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
-import { TESTS, HABITS, SCALE_LABELS, bandFor, weakestItems } from '../data/tests.js';
-import { Icon, QUESTION_ICONS } from './Icons.jsx';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { TESTS, SCALE_LABELS, TEST_HABIT, habitIcon, bandFor, weakestItems } from '../data/tests.js';
+import { Icon } from './Icons.jsx';
 import { useAuth } from '../lib/AuthContext.jsx';
 import { saveResult, loadResults } from '../lib/firebase.js';
-import { buildResult, monthLabel, fullDate } from '../lib/results.js';
+import { buildResult } from '../lib/results.js';
 
 const SCALE_OPTIONS = [0, 1, 2, 3, 4];
 
@@ -11,7 +11,6 @@ export default function TestRunner({ testId, onExit }) {
   const test = TESTS[testId];
   const { user } = useAuth();
   const total = test.questions.length;
-  const icons = QUESTION_ICONS[testId];
 
   const [phase, setPhase] = useState('intro'); // intro | question | result
   const [index, setIndex] = useState(0);
@@ -19,6 +18,10 @@ export default function TestRunner({ testId, onExit }) {
   const [result, setResult] = useState(null);
   const [saveState, setSaveState] = useState('idle'); // idle | saving | saved | error
   const [history, setHistory] = useState([]);
+  const advanceTimer = useRef(null);
+
+  // Stop any pending auto-advance when leaving the runner.
+  useEffect(() => () => clearTimeout(advanceTimer.current), []);
 
   // Reset when switching to another test.
   useEffect(() => {
@@ -39,6 +42,11 @@ export default function TestRunner({ testId, onExit }) {
       next[index] = value;
       return next;
     });
+    // Pick an answer and move on to the next question. The last question waits for Submit.
+    if (index < total - 1) {
+      clearTimeout(advanceTimer.current);
+      advanceTimer.current = setTimeout(() => setIndex((i) => Math.min(i + 1, total - 1)), 260);
+    }
   }
 
   function goNext() {
@@ -99,12 +107,12 @@ export default function TestRunner({ testId, onExit }) {
     return (
       <section className="page runner">
         <button type="button" className="back-link" onClick={onExit}>
-          <Icon name="back" size={18} /> All tests
+          <Icon name="back" size={18} /> All Tests
         </button>
 
         <div className="intro glass">
           <div className="intro-hero">
-            <Icon name={testId === 'sleep' ? 'moon' : testId === 'purpose' ? 'compass' : 'lotus'} size={56} strokeWidth={1.3} />
+            <img className="intro-img" src={habitIcon(TEST_HABIT[testId] ?? 1)} alt="" aria-hidden="true" />
           </div>
           <p className="eyebrow">{test.title}</p>
           <h2>{test.intro.heading}</h2>
@@ -118,7 +126,7 @@ export default function TestRunner({ testId, onExit }) {
             <span>{test.intro.time}</span>
           </div>
           <button type="button" className="btn btn-primary" onClick={() => setPhase('question')}>
-            Begin the test
+            Begin the Test
           </button>
         </div>
       </section>
@@ -145,7 +153,7 @@ export default function TestRunner({ testId, onExit }) {
 
         <div className="question glass" key={index}>
           <div className="question-art">
-            <Icon name={icons[index] || 'lotus'} size={48} strokeWidth={1.3} />
+            <img className="question-img" src={habitIcon(TEST_HABIT[testId] ?? 1)} alt="" aria-hidden="true" />
           </div>
 
           {isPurpose ? (
@@ -191,13 +199,19 @@ export default function TestRunner({ testId, onExit }) {
                   </button>
                 ))}
               </div>
+              {/* Phone only: the labels sit under the matching numbers. */}
+              <div className="scale-captions" aria-hidden="true">
+                {SCALE_OPTIONS.map((v) => (
+                  <span key={v}>{SCALE_LABELS[v] || ''}</span>
+                ))}
+              </div>
             </>
           )}
         </div>
 
         <div className="runner-actions">
-          <button type="button" className="btn btn-primary btn-wide" onClick={goNext} disabled={!answered}>
-            {isLast ? 'Submit and see my result' : 'Next'}
+          <button type="button" className="btn btn-primary" onClick={goNext} disabled={!answered}>
+            {isLast ? 'Submit' : 'Next'}
           </button>
           {!answered && <p className="muted small">Choose an answer to continue.</p>}
         </div>
@@ -217,7 +231,7 @@ export default function TestRunner({ testId, onExit }) {
   return (
     <section className="page runner">
       <div className={`result-hero glass tone-${band.tone}`}>
-        <p className="eyebrow">{test.title} · {monthLabel(result.takenAt)}</p>
+        <p className="eyebrow">{test.title}</p>
         <div className="result-score">
           <span className="big">{result.score}</span>
           <span className="of">/ {test.maxScore}</span>
@@ -252,26 +266,21 @@ export default function TestRunner({ testId, onExit }) {
 
       <div className="glass panel">
         <h3>What to do next</h3>
-        <p className="lead">{band.action}</p>
+        <p className="lead callout">{band.action}</p>
         {focus.length > 0 && (
           <>
             <p className="muted small">
               {testId === 'purpose'
                 ? 'You chose option A on these. Work on them first:'
-                : 'Your lowest statements. Focus on these habits first:'}
+                : 'Your lowest statements. Focus on these first:'}
             </p>
             <ul className="focus-list">
               {focus.map(({ q, i, value }) => (
                 <li key={i}>
                   <div>
                     <strong>{testId === 'purpose' ? q.a : q.text}</strong>
-                    {testId !== 'purpose' && (
-                      <span className="muted small"> · scored {value}</span>
-                    )}
                   </div>
-                  <span className="habit-tag">
-                    Habit {HABITS[q.habit].no}: {HABITS[q.habit].short}
-                  </span>
+                  {testId !== 'purpose' && <span className="focus-score">Scored {value}</span>}
                 </li>
               ))}
             </ul>
@@ -282,17 +291,15 @@ export default function TestRunner({ testId, onExit }) {
         )}
       </div>
 
-      {best && (
+      {history.length > 0 && best && (
         <div className="glass panel best">
           <div>
             <p className="eyebrow">Your best so far</p>
             <p className="best-score">
-              {best.score} / {test.maxScore} <span className="muted small">· {monthLabel(best.takenAt)}</span>
+              {best.score} / {test.maxScore}
             </p>
           </div>
-          <div className="muted small">
-            {best.id === result.id ? 'This is your best result.' : `Taken ${fullDate(best.takenAt)}.`}
-          </div>
+          {best.id === result.id && <div className="muted small">This is your best result.</div>}
         </div>
       )}
 
@@ -304,10 +311,10 @@ export default function TestRunner({ testId, onExit }) {
 
       <div className="runner-actions row">
         <button type="button" className="btn btn-ghost" onClick={restart}>
-          Retake test
+          Retake Test
         </button>
         <button type="button" className="btn btn-primary" onClick={onExit}>
-          Back to tests
+          Back to Tests
         </button>
       </div>
     </section>

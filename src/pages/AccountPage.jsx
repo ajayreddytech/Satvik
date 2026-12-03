@@ -23,7 +23,7 @@ export default function AccountPage() {
     <section className="page">
       <div>
         <p className="eyebrow">Account</p>
-        <h2>Your account</h2>
+        <h2>Your Account</h2>
       </div>
 
       <div className="glass panel account-card">
@@ -43,7 +43,7 @@ export default function AccountPage() {
 
       <div className="glass panel account-card">
         <div>
-          <h3>Reset scores</h3>
+          <h3>Reset Scores</h3>
           <p className="muted small">
             Erases every test result saved to your account, on all devices. Your account stays, and you can start again.
             This cannot be undone.
@@ -60,12 +60,12 @@ export default function AccountPage() {
             }}
             disabled={resetState === 'resetting'}
           >
-            Reset all scores
+            Reset All Scores
           </button>
         ) : (
           <div className="row">
             <button type="button" className="btn btn-danger" onClick={resetScores}>
-              Yes, erase all scores
+              Yes, Erase All Scores
             </button>
             <button type="button" className="btn btn-ghost" onClick={() => setConfirming(false)}>
               Cancel

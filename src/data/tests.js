@@ -13,6 +13,11 @@ export const HABITS = {
   7: { no: 7, name: 'Live in the Mode of Surrender', short: 'Surrender' },
 };
 
+// The illustrated icon for each habit (cut from the book's picture).
+export const habitIcon = (no) => `/habit-icons/habit-${no}.png`;
+
+// Each test's own icon. Health questions carry their own habit, so this is the fallback.
+export const TEST_HABIT = { health: 4, sleep: 3, purpose: 6 };
 export const TESTS = {
   health: {
     id: 'health',
@@ -46,17 +51,17 @@ export const TESTS = {
     ],
     bands: [
       {
-        min: 40, max: 48, label: 'Peak Health', tone: 'mint',
+        min: 40, max: 48, label: 'Peak Health', tone: 'good',
         message: 'Congratulations! Your current approach to life is working exceptionally well for you.',
         action: 'Keep doing what you are doing. Retake this test three weeks after applying the habits to see how you are progressing.',
       },
       {
-        min: 25, max: 39, label: 'Average Health', tone: 'lavender',
+        min: 25, max: 39, label: 'Average Health', tone: 'mid',
         message: 'There is room for improvement. Following the seven habits can make a significant difference.',
         action: 'Start with your lowest statements below. Each one points to a habit you can work on.',
       },
       {
-        min: 0, max: 24, label: 'Poor Health', tone: 'peach',
+        min: 0, max: 24, label: 'Poor Health', tone: 'bad',
         message: 'You may be facing underlying health issues and experiencing low overall well-being. Many people have started here, and steady habits have shown real results in a short time.',
         action: 'Begin with Habits 1 and 3 (clean body and deep sleep). If you have symptoms, see a doctor, because this test is not medical advice.',
       },
@@ -89,22 +94,22 @@ export const TESTS = {
     ],
     bands: [
       {
-        min: 0, max: 7, label: 'Zombie Zone', tone: 'rose',
+        min: 0, max: 7, label: 'Zombie Zone', tone: 'bad',
         message: 'Your sleep quality is dangerously low. It is crucial to take control of your sleep situation as soon as possible.',
         action: 'Start with a fixed wake-up time, keep your phone out of reach at night, and try a screen-free hour before bed.',
       },
       {
-        min: 8, max: 15, label: 'Alert Zone', tone: 'peach',
+        min: 8, max: 15, label: 'Alert Zone', tone: 'bad',
         message: 'You are struggling to get solid rest at night, which leads to tiredness through the day.',
         action: 'Protect your sleep window: aim for a consistent bedtime and wake-up time, and keep the last hour before sleep calm.',
       },
       {
-        min: 16, max: 21, label: 'Light Sleep Zone', tone: 'lavender',
+        min: 16, max: 21, label: 'Light Sleep Zone', tone: 'mid',
         message: 'You experience disrupted sleep phases from time to time. Your sleep is satisfactory, but with a few changes you can make it excellent.',
         action: 'Fine-tune your evening routine and look at the statements you scored lowest.',
       },
       {
-        min: 22, max: 28, label: 'Deep Sleep Zone', tone: 'mint',
+        min: 22, max: 28, label: 'Deep Sleep Zone', tone: 'good',
         message: 'Congratulations! Your sleep quality is strong, with long stretches of deep sleep.',
         action: 'Keep your routine steady. The book suggests retaking the test after twenty-one days to track any change.',
       },
@@ -137,17 +142,17 @@ export const TESTS = {
     ],
     bands: [
       {
-        min: 4, max: 6, label: 'Aligned', tone: 'mint',
+        min: 4, max: 6, label: 'Aligned', tone: 'good',
         message: "You are on a path that is aligned with your purpose.",
         action: 'Keep it up. Use your strengths to serve others, and keep practising them for about thirty minutes each day.',
       },
       {
-        min: 3, max: 3, label: 'Mixed', tone: 'lavender',
+        min: 3, max: 3, label: 'Mixed', tone: 'mid',
         message: 'A mix of As and Bs is natural, as life is not always black and white.',
         action: 'Think about which answers were A and what would move them to B. Focus on finding your innate strengths.',
       },
       {
-        min: 0, max: 2, label: 'Not Yet Aligned', tone: 'peach',
+        min: 0, max: 2, label: 'Not Yet Aligned', tone: 'bad',
         message: 'Your life is not yet aligned with your purpose. This is an opportunity for introspection and growth.',
         action: 'Ask trusted people what your innate strengths are, practise them for about thirty minutes a day, and look for small ways to serve others.',
       },
