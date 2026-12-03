@@ -256,7 +256,7 @@ export default function TestRunner({ testId, onExit }) {
           <div className="runner-nav">
             <button type="button" className="btn btn-ghost nav-btn" onClick={goBack} aria-label="Previous">
               <Icon name="back" size={20} />
-              <span>Previous</span>
+              <span>Prev</span>
             </button>
             <button type="button" className="btn btn-ghost nav-btn" onClick={cancelTest} aria-label="Cancel">
               <Icon name="close" size={18} />
