@@ -23,18 +23,28 @@ export function buildResult(testId, answers) {
   };
 }
 
+// Year and 1-based month from an ISO timestamp or a "YYYY-MM" key.
+function yearMonth(isoOrKey) {
+  if (/^\d{4}-\d{2}$/.test(isoOrKey)) {
+    const [year, month] = isoOrKey.split('-').map(Number);
+    return { year, month };
+  }
+  const d = new Date(isoOrKey);
+  return { year: d.getFullYear(), month: d.getMonth() + 1 };
+}
+
 // "MM/YY" label, e.g. 06/26.
 export function monthLabel(isoOrKey) {
-  let year;
-  let month;
-  if (/^\d{4}-\d{2}$/.test(isoOrKey)) {
-    [year, month] = isoOrKey.split('-').map(Number);
-  } else {
-    const d = new Date(isoOrKey);
-    year = d.getFullYear();
-    month = d.getMonth() + 1;
-  }
+  const { year, month } = yearMonth(isoOrKey);
   return `${String(month).padStart(2, '0')}/${String(year).slice(-2)}`;
+}
+
+const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+// "Mon 'YY" label, e.g. Jun '26.
+export function monthLabelShort(isoOrKey) {
+  const { year, month } = yearMonth(isoOrKey);
+  return `${MONTH_NAMES[month - 1]} '${String(year).slice(-2)}`;
 }
 
 export function fullDate(iso) {

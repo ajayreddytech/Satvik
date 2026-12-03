@@ -51,12 +51,17 @@ export const TESTS = {
     ],
     bands: [
       {
-        min: 40, max: 48, label: 'Peak Health', tone: 'good',
+        min: 45, max: 48, label: 'Peak Ultimate Health', tone: 'good',
         message: 'Congratulations! Your current approach to life is working exceptionally well for you.',
         action: 'Keep doing what you are doing. Retake this test three weeks after applying the habits to see how you are progressing.',
       },
       {
-        min: 25, max: 39, label: 'Average Health', tone: 'mid',
+        min: 37, max: 44, label: 'Great Health', tone: 'great',
+        message: 'Your health is strong. A few statements still have room to grow, and small steps will take you to peak health.',
+        action: 'Look at your lowest statements below and work on those habits one at a time.',
+      },
+      {
+        min: 25, max: 36, label: 'Average Health', tone: 'mid',
         message: 'There is room for improvement. Following the seven habits can make a significant difference.',
         action: 'Start with your lowest statements below. Each one points to a habit you can work on.',
       },
@@ -99,7 +104,7 @@ export const TESTS = {
         action: 'Start with a fixed wake-up time, keep your phone out of reach at night, and try a screen-free hour before bed.',
       },
       {
-        min: 8, max: 15, label: 'Alert Zone', tone: 'bad',
+        min: 8, max: 15, label: 'Alert Zone', tone: 'low',
         message: 'You are struggling to get solid rest at night, which leads to tiredness through the day.',
         action: 'Protect your sleep window: aim for a consistent bedtime and wake-up time, and keep the last hour before sleep calm.',
       },
@@ -152,7 +157,7 @@ export const TESTS = {
         action: 'Think about which answers were A and what would move them to B. Focus on finding your innate strengths.',
       },
       {
-        min: 0, max: 2, label: 'Not Yet Aligned', tone: 'bad',
+        min: 0, max: 2, label: 'Not Aligned', tone: 'bad',
         message: 'Your life is not yet aligned with your purpose. This is an opportunity for introspection and growth.',
         action: 'Ask trusted people what your innate strengths are, practise them for about thirty minutes a day, and look for small ways to serve others.',
       },

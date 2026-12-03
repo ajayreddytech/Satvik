@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import { TESTS, TEST_ORDER } from '../data/tests.js';
+import { TESTS, TEST_ORDER, bandFor } from '../data/tests.js';
 import { loadResults } from '../lib/firebase.js';
 import { useAuth } from '../lib/AuthContext.jsx';
-import { monthLabel } from '../lib/results.js';
+import { monthLabel, monthLabelShort } from '../lib/results.js';
 import LineChart from '../components/LineChart.jsx';
 import ItemDetail from '../components/ItemDetail.jsx';
 
@@ -83,7 +83,7 @@ export default function ScoresPage() {
                   <div className="chart-wrap">
                     <LineChart points={points} maxY={t.maxScore} color={TONE_COLOR[id]} />
                     <p className="axis-caption muted small">
-                      X-axis: month / year · Y-axis: score (max {t.maxScore})
+                      X-Axis: MM/YY · Y-Axis: Score (Max {t.maxScore})
                     </p>
                   </div>
 
@@ -91,17 +91,19 @@ export default function ScoresPage() {
                     <table className="score-table">
                       <thead>
                         <tr>
-                          <th scope="col">Month / Year</th>
+                          <th scope="col">MM/YY</th>
                           <th scope="col">Score</th>
+                          <th scope="col" className="cat-col">Category</th>
                         </tr>
                       </thead>
                       <tbody>
                         {rows.map((r) => (
                           <tr key={r.id}>
-                            <td>{monthLabel(r.takenAt)}</td>
+                            <td>{monthLabelShort(r.takenAt)}</td>
                             <td>
                               {r.score} <span className="muted small">/ {t.maxScore}</span>
                             </td>
+                            <td className={`cat-col tone-${bandFor(id, r.score).tone}`}>{bandFor(id, r.score).label}</td>
                           </tr>
                         ))}
                       </tbody>
