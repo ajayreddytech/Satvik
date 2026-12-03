@@ -727,6 +727,18 @@ button { font: inherit; color: inherit; }
 }
 .step-blocks { padding: 14px 16px 16px 20px; }
 .step-title + .step-blocks { margin-top: 0; }
+
+/* Phone only: one outline less. The step is a plain heading with a divider, and each Why/How block keeps its own edge. */
+@media (max-width: 899px) {
+  .step { border: 0; box-shadow: none; background: none; border-radius: 0; overflow: visible; }
+  .step::before { display: none; }
+  .step-title {
+    padding: 4px 2px 12px; background: none; border-radius: 0;
+    border-bottom: 1px solid rgba(140, 255, 190, 0.25); text-shadow: none;
+  }
+  .step-blocks { padding: 12px 0 0; gap: 10px; }
+  .block { padding: 12px 14px 12px 16px; }
+}
 /* ===== END FEATURE ===== */
 
 /* ===== FEATURE: test result screen (revert by deleting this block) ===== */
