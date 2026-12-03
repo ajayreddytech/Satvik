@@ -17,6 +17,7 @@ import {
   query,
   orderBy,
   getDocs,
+  writeBatch,
 } from 'firebase/firestore';
 
 // Config comes from Vite env vars (see .env.example). Set them locally in .env and in Vercel.
@@ -66,4 +67,15 @@ export async function loadResults(uid) {
   const ref = collection(db, 'users', uid, 'results');
   const snap = await getDocs(query(ref, orderBy('takenAt', 'asc')));
   return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+}
+
+// Deletes every saved result for this user. Firestore batches hold at most 500 writes.
+export async function deleteAllResults(uid) {
+  const ref = collection(db, 'users', uid, 'results');
+  const snap = await getDocs(ref);
+  for (let i = 0; i < snap.docs.length; i += 450) {
+    const batch = writeBatch(db);
+    snap.docs.slice(i, i + 450).forEach((d) => batch.delete(d.ref));
+    await batch.commit();
+  }
 }
