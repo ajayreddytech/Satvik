@@ -876,7 +876,11 @@ button { font: inherit; color: inherit; }
 .item-num { margin: 0; font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .item-text { margin: 0; font-weight: 600; line-height: 1.4; }
 .modal-nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-.item-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 14px; min-width: 0; }
+/* Cards wrap in rows and each row is centred, so a short last row (e.g. 7 statements) stays in the middle. */
+.item-grid { display: flex; flex-wrap: wrap; justify-content: center; align-items: stretch; gap: 14px; min-width: 0; width: 100%; }
+.item-grid > * { flex: 0 1 min(300px, 100%); min-width: 0; max-width: 100%; box-sizing: border-box; }
+/* The single chart in One-at-a-time view sits centred in the popup. */
+.modal > .item-card { width: 100%; max-width: 720px; justify-self: center; box-sizing: border-box; }
 .item-grid .item-text { font-size: 0.92rem; }
 /* Zone cards take the colour of their category (set by tone-*). */
 .zone-card {
@@ -911,7 +915,6 @@ button { font: inherit; color: inherit; }
 .cat-view .zone-part, .cat-view .zone-head { text-align: center; }
 .cat-view .zone-part p, .cat-view .item-text { margin-inline: auto; }
 .cat-view .zone-head { justify-content: center; }
-.cat-view .item-grid { grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); }
 .cat-view * { min-width: 0; max-width: 100%; box-sizing: border-box; overflow-wrap: anywhere; }
 .cat-view .item-card { padding: 20px; }
 .cat-view .item-text { font-size: 1rem; }
