@@ -26,7 +26,7 @@ export default function TestRunner({ testId, onExit }) {
   // Each step of the test is a browser history entry, so Back and Forward move between questions.
   // Answers are kept in state, so going back shows what was already chosen.
   useEffect(() => {
-    if (history.state?.runner !== testId) history.pushState({ runner: testId, step: 'intro' }, '');
+    if (window.history.state?.runner !== testId) window.history.pushState({ runner: testId, step: 'intro' }, '');
   }, [testId]);
 
   useEffect(() => {
@@ -56,7 +56,7 @@ export default function TestRunner({ testId, onExit }) {
   }, [phase, index]);
 
   function goTo(i) {
-    history.pushState({ runner: testId, step: i }, '');
+    window.history.pushState({ runner: testId, step: i }, '');
     setIndex(i);
     setPhase('question');
   }
@@ -103,16 +103,22 @@ export default function TestRunner({ testId, onExit }) {
     setSaveState('idle');
     setHistory([]);
     setPhase('intro');
-    history.pushState({ runner: testId, step: 'intro' }, '');
+    window.history.pushState({ runner: testId, step: 'intro' }, '');
+  }
+
+  // Leave the test part way through. Unsubmitted answers are discarded and nothing is saved.
+  function cancelTest() {
+    clearTimeout(advanceTimer.current);
+    onExit();
   }
 
   // Going back is the browser's Back: it steps to the previous question (or the intro) with its answer kept.
   function goBack() {
-    history.back();
+    window.history.back();
   }
 
   async function submit() {
-    history.pushState({ runner: testId, step: 'result' }, '');
+    window.history.pushState({ runner: testId, step: 'result' }, '');
     const built = buildResult(testId, answers);
     setResult(built);
     setPhase('result');
@@ -248,11 +254,17 @@ export default function TestRunner({ testId, onExit }) {
 
         <div className="runner-actions">
           <div className="runner-nav">
-            <button type="button" className="btn btn-ghost" onClick={goBack}>
-              Previous
+            <button type="button" className="btn btn-ghost nav-btn" onClick={goBack} aria-label="Previous">
+              <Icon name="back" size={20} />
+              <span>Previous</span>
             </button>
-            <button type="button" className="btn btn-primary" onClick={goNext} disabled={!answered}>
-              {isLast ? 'Submit' : 'Next'}
+            <button type="button" className="btn btn-ghost nav-btn" onClick={cancelTest} aria-label="Cancel">
+              <Icon name="close" size={18} />
+              <span>Cancel</span>
+            </button>
+            <button type="button" className="btn btn-primary nav-btn" onClick={goNext} disabled={!answered}>
+              <span>{isLast ? 'Submit' : 'Next'}</span>
+              {!isLast && <Icon name="forward" size={20} />}
             </button>
           </div>
           {!answered && <p className="muted small">Choose an answer to continue.</p>}

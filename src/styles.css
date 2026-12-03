@@ -875,6 +875,17 @@ button { font: inherit; color: inherit; }
 /* ===== END FEATURE: question detail popup ===== */
 
 /* ===== FEATURE: question bottom navigation (revert by deleting this block) ===== */
-.runner-nav { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
-.runner-nav .btn { min-width: 150px; }
+/* Previous (left), Cancel (middle), Next (right): always one row, on laptop and phone. */
+.runner-nav {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
+  width: 100%; max-width: 560px; margin: 0 auto; align-items: center;
+}
+.runner-nav .nav-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-width: 0; padding: 12px 14px; white-space: nowrap;
+}
+.runner-nav .nav-btn span { overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 899px) {
+  .runner-nav .nav-btn { padding: 12px 8px; gap: 6px; font-size: 0.9rem; }
+}
 /* ===== END FEATURE: question bottom navigation ===== */
