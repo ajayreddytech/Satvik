@@ -4,6 +4,7 @@ import { loadResults } from '../lib/firebase.js';
 import { useAuth } from '../lib/AuthContext.jsx';
 import { monthLabel } from '../lib/results.js';
 import LineChart from '../components/LineChart.jsx';
+import ItemDetail from '../components/ItemDetail.jsx';
 
 const TONE_COLOR = { health: '#6affb4', sleep: '#1fd27a', purpose: '#d8ff7a' };
 
@@ -18,6 +19,7 @@ export default function ScoresPage() {
   const [results, setResults] = useState(null);
   const [error, setError] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
+  const [detailTest, setDetailTest] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -67,6 +69,11 @@ export default function ScoresPage() {
                 <span className="muted small">
                   {rows.length} {rows.length === 1 ? 'result' : 'results'}
                 </span>
+                {rows.length > 0 && (
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => setDetailTest(id)}>
+                    Question Details
+                  </button>
+                )}
               </div>
 
               {rows.length === 0 ? (
@@ -105,6 +112,10 @@ export default function ScoresPage() {
             </div>
           );
         })}
+
+      {detailTest && (
+        <ItemDetail testId={detailTest} rows={byTest[detailTest]} onClose={() => setDetailTest(null)} />
+      )}
     </section>
   );
 }

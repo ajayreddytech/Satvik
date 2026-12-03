@@ -1,4 +1,6 @@
-// Responsive SVG line chart. X = time (spaced by real month, so the axis stretches as months are added),
+import { useState } from 'react';
+
+// Responsive SVG line chart. Hovering (or tapping) a point shows its value. X = time (spaced by real month, so the axis stretches as months are added),
 // Y = score. The line is a monotone cubic curve: it passes through every point and never overshoots.
 
 // Smooth path through (xs, ys). Returns SVG path data.
@@ -50,6 +52,7 @@ function smoothPath(xs, ys) {
 }
 
 export default function LineChart({ points, maxY, color = '#6affb4' }) {
+  const [hover, setHover] = useState(null);
   const W = 600;
   const H = 260;
   const padL = 40;
@@ -109,8 +112,16 @@ export default function LineChart({ points, maxY, color = '#6affb4' }) {
         />
       )}
       {points.map((p, i) => (
-        <g key={i}>
-          <circle cx={xs[i]} cy={ys[i]} r="5.5" fill={color} className="dot" />
+        <g
+          key={i}
+          onPointerEnter={() => setHover(i)}
+          onPointerLeave={() => setHover(null)}
+          onPointerDown={() => setHover(i)}
+          className="point"
+        >
+          {/* Large invisible hit area so the point is easy to hover or tap. */}
+          <circle cx={xs[i]} cy={ys[i]} r="14" fill="transparent" />
+          <circle cx={xs[i]} cy={ys[i]} r={hover === i ? 7.5 : 5.5} fill={color} className="dot" />
           {i % labelEvery === 0 && (
             <text x={xs[i]} y={H - 16} textAnchor="middle" className="axis-label">
               {p.label}
@@ -118,6 +129,20 @@ export default function LineChart({ points, maxY, color = '#6affb4' }) {
           )}
         </g>
       ))}
+      {hover !== null && n > 0 && (() => {
+        const boxW = 92;
+        const boxH = 34;
+        const cx = Math.min(Math.max(xs[hover], padL + boxW / 2), W - padR - boxW / 2);
+        const top = ys[hover] - boxH - 12 < padT ? ys[hover] + 12 : ys[hover] - boxH - 12;
+        return (
+          <g className="tip" pointerEvents="none">
+            <rect x={cx - boxW / 2} y={top} width={boxW} height={boxH} rx="10" className="tip-box" />
+            <text x={cx} y={top + 22} textAnchor="middle" className="tip-text">
+              {points[hover].value} · {points[hover].label}
+            </text>
+          </g>
+        );
+      })()}
     </svg>
   );
 }

@@ -23,6 +23,39 @@ export default function TestRunner({ testId, onExit }) {
   // Stop any pending auto-advance when leaving the runner.
   useEffect(() => () => clearTimeout(advanceTimer.current), []);
 
+  // Each step of the test is a browser history entry, so Back and Forward move between questions.
+  // Answers are kept in state, so going back shows what was already chosen.
+  useEffect(() => {
+    if (history.state?.runner !== testId) history.pushState({ runner: testId, step: 'intro' }, '');
+  }, [testId]);
+
+  useEffect(() => {
+    function onPop(e) {
+      const s = e.state;
+      if (!s || s.runner !== testId) {
+        onExit();
+        return;
+      }
+      if (s.step === 'intro') {
+        setPhase('intro');
+        setIndex(0);
+      } else if (s.step === 'result') {
+        setPhase('result');
+      } else {
+        setIndex(s.step);
+        setPhase('question');
+      }
+    }
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, [testId, onExit]);
+
+  function goTo(i) {
+    history.pushState({ runner: testId, step: i }, '');
+    setIndex(i);
+    setPhase('question');
+  }
+
   // Reset when switching to another test.
   useEffect(() => {
     setPhase('intro');
@@ -45,7 +78,7 @@ export default function TestRunner({ testId, onExit }) {
     // Pick an answer and move on to the next question. The last question waits for Submit.
     if (index < total - 1) {
       clearTimeout(advanceTimer.current);
-      advanceTimer.current = setTimeout(() => setIndex((i) => Math.min(i + 1, total - 1)), 260);
+      advanceTimer.current = setTimeout(() => goTo(index + 1), 260);
     }
   }
 
@@ -54,7 +87,7 @@ export default function TestRunner({ testId, onExit }) {
     if (isLast) {
       submit();
     } else {
-      setIndex((i) => i + 1);
+      goTo(index + 1);
     }
   }
 
@@ -65,17 +98,16 @@ export default function TestRunner({ testId, onExit }) {
     setSaveState('idle');
     setHistory([]);
     setPhase('intro');
+    history.pushState({ runner: testId, step: 'intro' }, '');
   }
 
+  // Going back is the browser's Back: it steps to the previous question (or the intro) with its answer kept.
   function goBack() {
-    if (index === 0) {
-      setPhase('intro');
-    } else {
-      setIndex((i) => i - 1);
-    }
+    history.back();
   }
 
   async function submit() {
+    history.pushState({ runner: testId, step: 'result' }, '');
     const built = buildResult(testId, answers);
     setResult(built);
     setPhase('result');
@@ -125,7 +157,7 @@ export default function TestRunner({ testId, onExit }) {
             <span>{total} questions</span>
             <span>{test.intro.time}</span>
           </div>
-          <button type="button" className="btn btn-primary" onClick={() => setPhase('question')}>
+          <button type="button" className="btn btn-primary" onClick={() => goTo(0)}>
             Begin the Test
           </button>
         </div>
