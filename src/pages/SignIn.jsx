@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { signInWithGoogle } from '../lib/firebase.js';
-import { Icon } from '../components/Icons.jsx';
 
 export default function SignIn() {
   const [busy, setBusy] = useState(false);
@@ -23,9 +22,7 @@ export default function SignIn() {
   return (
     <div className="signin">
       <div className="signin-card glass">
-        <div className="lotus-badge">
-          <Icon name="lotus" size={44} strokeWidth={1.4} />
-        </div>
+        <img className="brand-logo brand-logo-lg" src="/logo/logo-circle.png" alt="Sātvik logo" />
         <h1 className="signin-title">Sātvik</h1>
         <p className="signin-sub">
           Take your health, sleep and purpose self-assessments, and see your progress across every device.

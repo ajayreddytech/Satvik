@@ -22,7 +22,6 @@ export default function Nav({ current, onChange }) {
               title={item.label}
             >
               <Icon name={item.icon} size={22} />
-              <span className="nav-label">{item.label}</span>
             </button>
           </li>
         ))}

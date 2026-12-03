@@ -14,6 +14,7 @@ function Shell() {
   if (loading) {
     return (
       <div className="splash">
+        <img className="brand-logo brand-logo-lg" src="/logo/logo-circle.png" alt="Sātvik logo" />
         <div className="splash-mark">Sātvik</div>
       </div>
     );
@@ -25,6 +26,7 @@ function Shell() {
     <div className="app">
       <Nav current={section} onChange={setSection} />
       <header className="topbar">
+        <img className="brand-logo" src="/logo/logo-circle.png" alt="" aria-hidden="true" />
         <span className="nav-mark">Sātvik</span>
       </header>
       <main className="content" key={section}>
@@ -40,10 +42,6 @@ function Shell() {
 export default function App() {
   return (
     <AuthProvider>
-      <div className="bg" aria-hidden="true">
-        <span className="orb orb-a" />
-        <span className="orb orb-b" />
-      </div>
       <Shell />
     </AuthProvider>
   );
